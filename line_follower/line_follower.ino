@@ -38,7 +38,7 @@ if on the right of the line: negative
 #define kD 0.0
 
 //motor speed
-long default_speed = 180;
+long default_speed = 100;
 long left_speed;
 long right_speed;
 
@@ -83,26 +83,65 @@ void setup() {
   prev_error = 0;
 }
 
+void loop() {
+  PID_output = pid_calculate();
+  speed_calculate(PID_output);
+  motor_drive(left_speed, right_speed);
+
+  // long position = position_calculate();
+  // if (position == 15) motor_drive(0, 100);
+  // else if (position == -15)
+  // {
+  //   motor_drive(100, 0);
+  // }
+  // else
+  // {
+  //   speed_calculate(position * (-1) * kP);
+  //   motor_drive(left_speed, right_speed);
+  // }
+
+  // Serial.print(analogRead(LL));
+  // Serial.print(" ");
+  // Serial.print(analogRead(L));
+  // Serial.print(" ");
+  // Serial.print(analogRead(M));
+  // Serial.print(" ");
+  // Serial.print(analogRead(R));
+  // Serial.print(" ");
+  // Serial.println(analogRead(RR));
+  // delay(100);
+
+  // Serial.println(position_calculate());
+  // delay(100);
+
+  // Serial.print(left_speed);
+  // Serial.print(" ");
+  // Serial.println(right_speed);
+  // delay(100);
+
+  // motor_drive(200, 200);
+  // delay(100);
+}
 
 long position_calculate()
 {
   if (analogRead(M) < 500)
   {
     if ((analogRead(L) < 500) == (analogRead(R) < 500)) return 0;
-    else if ((analogRead(L) < 500)) return -1;
-    else return 1;
+    else if ((analogRead(L) < 500)) return 1;
+    else return -1;
   }
   else if ((analogRead(L) < 500) || (analogRead(LL) < 500))
   {
-    if ((analogRead(L) < 500) && (analogRead(LL) >= 500)) return -2;
-    else if ((analogRead(L) < 500) && (analogRead(LL) < 500)) return -3;
-    else if ((analogRead(L) >= 500) && (analogRead(LL) < 500)) return -4;
+    if ((analogRead(L) < 500) && (analogRead(LL) >= 500)) return 2;
+    else if ((analogRead(L) < 500) && (analogRead(LL) < 500)) return 3;
+    else if ((analogRead(L) >= 500) && (analogRead(LL) < 500)) return 15;
   }
   else if ((analogRead(R) < 500) || (analogRead(RR) < 500))
   {
-    if ((analogRead(R) < 500) && (analogRead(RR) >= 500)) return 2;
-    else if ((analogRead(R) < 500) && (analogRead(RR) < 500)) return 3;
-    else if ((analogRead(R) >= 500) && (analogRead(RR) < 500)) return 4;
+    if ((analogRead(R) < 500) && (analogRead(RR) >= 500)) return -2;
+    else if ((analogRead(R) < 500) && (analogRead(RR) < 500)) return -3;
+    else if ((analogRead(R) >= 500) && (analogRead(RR) < 500)) return -15;
   }
   else return 0;
 }
@@ -164,53 +203,4 @@ void motor_drive(long left_speed, long right_speed)
     digitalWrite(IN3, HIGH);
     digitalWrite(IN4, LOW);
   }
-}
-
-//*************************************************
-// Test code
-
-void run()
-{
-  PID_output = pid_calculate();
-  speed_calculate(PID_output);
-  motor_drive(left_speed, right_speed);
-  delay(100);
-}
-
-void sensor_log()
-{
-  Serial.print(analogRead(LL));
-  Serial.print(" ");
-  Serial.print(analogRead(L));
-  Serial.print(" ");
-  Serial.print(analogRead(M));
-  Serial.print(" ");
-  Serial.print(analogRead(R));
-  Serial.print(" ");
-  Serial.println(analogRead(RR));
-  delay(100);
-}
-
-void position_log()
-{
-  Serial.println(position_calculate());
-  delay(100);
-}
-
-void speed_log()
-{
-  Serial.print(left_speed);
-  Serial.print(" ");
-  Serial.println(right_speed);
-  delay(100);
-}
-
-void test_motor()
-{
-  motor_drive(200, 200);
-  delay(100);
-}
-
-void loop() {
-  run();
 }
